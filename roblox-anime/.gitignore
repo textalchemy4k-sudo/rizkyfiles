@@ -1,0 +1,7 @@
+node_modules/
+out/s_*.png
+out/hair_*.png
+out/char_*.png
+out/full_*.png
+out/emo_board.png
+out/scene_sheet.png
