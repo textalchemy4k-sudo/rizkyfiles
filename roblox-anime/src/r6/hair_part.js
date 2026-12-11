@@ -43,7 +43,7 @@ export function makePartHair(L, inkMat) {
 
   // dark inner volume so nothing shows between strands
   const inner = new THREE.MeshStandardMaterial({ color: L.hairDark, roughness: 0.7, side: THREE.DoubleSide });
-  const core = new THREE.Mesh(new THREE.SphereGeometry(1, 36, 22, 0, Math.PI * 2, 0, Math.PI * 0.55), inner); core.scale.set(0.86, 0.5, 0.84); core.position.set(0, 0.46, -0.04); g.add(core);
+  const core = new THREE.Mesh(new THREE.SphereGeometry(1, 36, 22, 0, Math.PI * 2, 0, Math.PI * 0.42), inner); core.scale.set(0.84, 0.5, 0.8); core.position.set(0, 0.46, -0.04); g.add(core);
   const sheet = new THREE.Mesh(new THREE.CylinderGeometry(0.76, 0.8, 0.95, 36, 1, true, Math.PI * 0.5, Math.PI), inner); sheet.position.set(0, 0.02, -0.04); g.add(sheet);
 
   // 1) top layer: from the part, up over the bulge, down the side; layered lengths (inner pass long, outer pass shorter with flicks)
@@ -65,14 +65,16 @@ export function makePartHair(L, inkMat) {
     const a = Math.PI + (i / 21 - 0.5) * 2.4 + rr(-0.03, 0.03), sx = Math.sin(a), sz = Math.cos(a);
     strand([V(sx * 0.12, 0.98, sz * 0.15 - 0.1), V(sx * 0.68, 0.82, sz * 0.74 - 0.04), V(sx * 0.9, 0.32, sz * 0.88), V(sx * 0.9, -0.2, sz * 0.9), V(sx * (0.9 + rr(0, 0.09)), rr(-0.62, -0.88), sz * (0.88 + rr(0, 0.05)))], rr(0.12, 0.17), 0.24, 0.025);
   }
-  // 3) curtain strands: from the front of the part over the band, sweeping out to the temples
-  for (const sx of [-1, 1]) for (let k = 0; k < 5; k++) {
-    const s = k * 0.09;
-    strand([V(sx * 0.03, 0.95, 0.44), V(sx * (0.1 + s * 0.3), 0.8, 0.7), V(sx * (0.3 + s * 0.45), 0.55 - s * 0.3, 0.77), V(sx * (0.56 + s * 0.3), 0.25 - s * 0.4, 0.7), V(sx * (0.74 + s * 0.15), -0.05 - s * 0.6, 0.52)], rr(0.11, 0.14), 0.26, 0.015);
+  // 3) curtain bangs like the reference: wide clumps arcing from the part outward like "( )", leaving the headband
+  //    visible in the middle of the forehead, then falling to the cheeks with pointed tips (three layers per side)
+  for (const sx of [-1, 1]) for (let k = 0; k < 3; k++) {
+    const o = k * 0.1, tip = [-0.24, -0.12, 0.0][k];
+    strand([V(sx * 0.03, 0.97, 0.42), V(sx * (0.15 + o * 0.6), 0.87, 0.66), V(sx * (0.27 + o), 0.62, 0.74 - o * 0.3), V(sx * (0.3 + o * 1.1), 0.32, 0.74 - o * 0.5),
+      V(sx * (0.36 + o * 1.15), 0.02, 0.7 - o * 0.6), V(sx * (0.43 + o * 1.2), tip, 0.66 - o * 0.7)], [0.2, 0.22, 0.22][k] + rr(-0.01, 0.01), 0.26, 0.012, 30, 8, 0.7);
   }
-  // 4) thin strands hanging down the middle of the face, in front of the band
-  for (const [x, tipY, w] of [[-0.05, -0.38, 0.065], [0.05, -0.22, 0.06], [-0.13, -0.02, 0.05], [0.12, 0.05, 0.05], [-0.01, 0.12, 0.045]]) {
-    strand([V(x * 0.3, 0.95, 0.44), V(x * 0.9, 0.78, 0.72), V(x * 1.2, 0.42, 0.78), V(x * 1.3, 0.1, 0.75), V(x * 1.25, tipY, 0.72)], w, 0.3, 0.012, 28);
+  // 4) a few thin strands falling straight from the part in front of the band, slightly left of centre, to the nose
+  for (const [x, tipY, w] of [[-0.06, -0.32, 0.06], [-0.13, -0.08, 0.05], [0.02, -0.16, 0.045]]) {
+    strand([V(x * 0.3, 0.96, 0.43), V(x * 0.8, 0.8, 0.7), V(x, 0.45, 0.77), V(x * 1.1, 0.1, 0.75), V(x * 1.1, tipY, 0.72)], w, 0.3, 0.01, 28);
   }
   // 5) face-framing locks in front of the ears, long and pointed
   for (const sx of [-1, 1]) for (const k of [0, 1, 2]) {
