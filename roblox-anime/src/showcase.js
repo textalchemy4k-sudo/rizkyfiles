@@ -29,7 +29,7 @@ const floor = new THREE.Mesh(new THREE.CircleGeometry(60, 64), new THREE.MeshSta
 const pool = new THREE.Mesh(new THREE.CircleGeometry(7, 48), new THREE.MeshBasicMaterial({ color: 0xbfe8c8, transparent: true, opacity: 0.06, depthWrite: false })); pool.rotation.x = -Math.PI / 2; pool.position.y = 0.01; scene.add(pool);
 const mark = (() => { const c = document.createElement('canvas'); c.width = 512; c.height = 128; const x = c.getContext('2d'); x.font = 'bold 80px Arial Black, Arial'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = 'rgba(255,255,255,0.22)'; x.fillText('satwafiles', 256, 64);
   const m = new THREE.Mesh(new THREE.PlaneGeometry(6, 1.5), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false })); m.rotation.x = -Math.PI / 2; m.position.set(0, 0.02, 4.2); return m; })(); scene.add(mark);
-const key = new THREE.SpotLight(0xffe6c8, 340, 60, 0.5, 0.65, 1.5); key.position.set(7, 16, 10); key.castShadow = true; key.shadow.mapSize.set(2048, 2048); key.shadow.bias = -0.0003; key.shadow.normalBias = 0.02; key.shadow.radius = 4; scene.add(key);
+const key = new THREE.SpotLight(0xffe6c8, 340, 60, 0.5, 0.65, 1.5); key.position.set(7, 16, 10); key.castShadow = true; key.shadow.mapSize.set(4096, 4096); key.shadow.bias = -0.0003; key.shadow.normalBias = 0.02; key.shadow.radius = 4; scene.add(key);
 const fill = new THREE.PointLight(0x9fb8ff, 25, 30, 1.6); fill.position.set(-8, 5, 8); scene.add(fill);
 // contact shadow under the feet (soft dark disc that follows the character)
 const contact = new THREE.Mesh(new THREE.CircleGeometry(2.2, 32), new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, map: (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'), g = x.createRadialGradient(64, 64, 0, 64, 64, 64); g.addColorStop(0, 'rgba(0,0,0,0.55)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, 128, 128); return new THREE.CanvasTexture(c); })() })); contact.rotation.x = -Math.PI / 2; contact.position.y = 0.015; scene.add(contact);
@@ -37,7 +37,7 @@ const rim = new THREE.DirectionalLight(0x8fd8a8, 2.2); rim.position.set(-6, 7, -
 const rim2 = new THREE.DirectionalLight(0x9ab8ff, 1.4); rim2.position.set(7, 4, -7); scene.add(rim2);
 scene.add(new THREE.HemisphereLight(0xc8d4ff, 0x2a2430, 0.35));
 const cam = new THREE.PerspectiveCamera(32, W / H, 0.1, 200);
-const composer = new EffectComposer(renderer); composer.addPass(new RenderPass(scene, cam)); composer.addPass(new UnrealBloomPass(new THREE.Vector2(W, H), 0.15, 0.4, 0.97)); composer.addPass(new OutputPass());
+const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(W, H, { type: THREE.HalfFloatType, samples: 4 })); /* 4x MSAA: smooth edges at 1080x1920 */ composer.addPass(new RenderPass(scene, cam)); composer.addPass(new UnrealBloomPass(new THREE.Vector2(W, H), 0.15, 0.4, 0.97)); composer.addPass(new OutputPass());
 // label overlay (white with black outline)
 const lab = document.createElement('canvas'); lab.width = W; lab.height = H; lab.style.cssText = 'position:absolute;left:0;top:0;pointer-events:none'; document.body.appendChild(lab); const lc = lab.getContext('2d');
 

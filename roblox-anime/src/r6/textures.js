@@ -3,7 +3,7 @@
 // dropped in instead (loadTemplate). Each texture also gets a normal map derived from its painted relief.
 import * as THREE from 'three';
 
-export const TW = 585, TH = 559, SC = 2;
+export const TW = 585, TH = 559, SC = 4; // painted at 4x the Roblox template (2340 x 2236) for Full HD close-ups
 // regions [x, y, w, h] in template pixels. Sides are named from the character's point of view.
 export const REG = {
   torso: { front: [231, 74, 128, 128], back: [427, 74, 128, 128], right: [165, 74, 64, 128], left: [361, 74, 64, 128], top: [231, 8, 128, 64], bottom: [231, 204, 128, 64] },
@@ -128,7 +128,7 @@ export function paintPants(L) {
 
 // normal map from the painted relief (Sobel on luminance) so seams, prints and knit catch the light
 function finish(cv) {
-  const map = new THREE.CanvasTexture(cv); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 8; map.flipY = false;
+  const map = new THREE.CanvasTexture(cv); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 16; map.flipY = false;
   const w = cv.width, h = cv.height, src = cv.getContext('2d').getImageData(0, 0, w, h).data;
   const n = document.createElement('canvas'); n.width = w; n.height = h; const nx = n.getContext('2d'), out = nx.createImageData(w, h);
   const L = (i, j) => { i = Math.min(w - 1, Math.max(0, i)); j = Math.min(h - 1, Math.max(0, j)); const k = (j * w + i) * 4; return (src[k] * 0.3 + src[k + 1] * 0.59 + src[k + 2] * 0.11) / 255; };

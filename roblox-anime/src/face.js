@@ -63,13 +63,13 @@ const S = 512, INK = '#16101a', EY = 268, EX = 84;
 export class Face {
   constructor(opts = {}) {
     this.o = Object.assign({ scratch: true }, opts);
-    this.canvas = document.createElement('canvas'); this.canvas.width = this.canvas.height = S; this.ctx = this.canvas.getContext('2d');
-    this.tex = new THREE.CanvasTexture(this.canvas); this.tex.colorSpace = THREE.SRGBColorSpace; this.tex.anisotropy = 4;
+    this.canvas = document.createElement('canvas'); this.canvas.width = this.canvas.height = S * 2; this.ctx = this.canvas.getContext('2d'); // 1024 px face (Full HD)
+    this.tex = new THREE.CanvasTexture(this.canvas); this.tex.colorSpace = THREE.SRGBColorSpace; this.tex.anisotropy = 16;
     this.tint = null; // set by draw: [color, mode, amount] or null, read by attachTint
   }
   // st: { name, prev, k (0..1 switch progress), blink 0..1, t, talk 0..1, lookX -1..1 }
   draw(st) {
-    const c = this.ctx; c.clearRect(0, 0, S, S); c.lineCap = 'round'; c.lineJoin = 'round';
+    const c = this.ctx; c.setTransform(2, 0, 0, 2, 0, 0); c.clearRect(0, 0, S, S); c.lineCap = 'round'; c.lineJoin = 'round';
     const k = st.k ?? 1, E = EMO[k >= 0.5 ? st.name : st.prev] || EMO.blank;
     const sq = Math.min(1 - (st.blink || 0), k < 1 ? Math.abs(k - 0.5) * 2 : 1), t = st.t || 0, lx = (st.lookX || 0) * 14;
     this.tint = E.tint || null;

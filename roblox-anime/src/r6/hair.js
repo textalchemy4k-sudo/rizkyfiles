@@ -55,6 +55,28 @@ export function makeHair(L, inkMat, opts = {}) {
   };
   const front = (az) => Math.cos(az) > 0.62;
 
+  if (underCap) { // hair tucked under a cap (cap rim ≈ y 0.32, radius ≈ 0.78): falls along the head, nothing sticks out sideways
+    const inner = new THREE.MeshStandardMaterial({ color: L.hairDark, roughness: 0.7, side: THREE.DoubleSide });
+    const band = new THREE.Mesh(new THREE.CylinderGeometry(0.72, 0.66, 0.5, 40, 1, true, Math.PI * 0.27, Math.PI * 1.46), inner); band.position.set(0, 0.12, -0.02); g.add(band); // no gap under the rim
+    const ring = (r, y, az) => V(Math.sin(az) * r, y, Math.cos(az) * r * 1.02 - 0.02);
+    const fall = (az, rTop, yEnd, w, flick) => clump([ring(rTop - 0.04, 0.4, az), ring(rTop, 0.22, az), ring(rTop + 0.01, (0.22 + yEnd) / 2 + 0.02, az + rr(-0.03, 0.03)), ring(rTop + flick, yEnd, az + rr(-0.06, 0.06))], w, 0.3, 16);
+    // inner long layer (back and sides), then a shorter outer layer on top of it
+    for (let i = 0; i < 26; i++) { const az = Math.PI + (i / 25 - 0.5) * 3.9 + rr(-0.04, 0.04), back = Math.abs(Math.cos(az)) > 0.5 && Math.cos(az) < 0;
+      fall(az, 0.72, back ? rr(-0.42, -0.3) : rr(-0.22, -0.1), rr(0.2, 0.26), rr(0.06, 0.12)); }
+    for (let i = 0; i < 20; i++) { const az = Math.PI + (i / 19 - 0.5) * 3.7 + rr(-0.05, 0.05);
+      fall(az, 0.76, rr(-0.12, 0.05), rr(0.18, 0.24), rr(0.04, 0.09)); }
+    // sideburns in front of the ears
+    for (const sx of [-1, 1]) for (const k of [0, 1]) { const az = sx * (0.9 + k * 0.16);
+      clump([ring(0.68, 0.38, az), ring(0.71, 0.18, az), ring(0.72, -0.02, az + sx * 0.02), ring(0.74, -0.2 + k * 0.06, az + sx * 0.04)], 0.13, 0.3, 14); }
+    // bangs from under the brim, tips at the brows, a small gap in the middle
+    for (const [x, sweep, tipY, w] of [[-0.44, -0.05, 0.12, 0.15], [-0.3, -0.06, 0.06, 0.17], [-0.15, -0.04, 0.02, 0.16], [0.06, 0.05, 0.05, 0.15], [0.2, 0.06, 0.0, 0.17], [0.35, 0.06, 0.07, 0.16], [0.48, 0.05, 0.13, 0.14]]) {
+      const z0 = Math.sqrt(Math.max(0.05, 0.62 * 0.62 - x * x));
+      clump([V(x * 0.95, 0.4, z0 - 0.04), V(x, 0.27, z0 + 0.06), V(x + sweep * 0.5, (0.27 + tipY) / 2, z0 + 0.08), V(x + sweep, tipY + rr(-0.02, 0.02), z0 + 0.07)], w, 0.3, 14);
+    }
+    clump([V(0.1, 0.38, 0.6), V(0.14, 0.24, 0.69), V(0.2, 0.0, 0.7), V(0.25, -0.26, 0.67)], 0.07, 0.4, 18); // one long lock to the cheek
+    return g;
+  }
+
   // inner volume (dark), open at the face
   const inner = new THREE.MeshStandardMaterial({ color: L.hairDark, roughness: 0.7, side: THREE.DoubleSide });
   if (!underCap) { const core = new THREE.Mesh(new THREE.SphereGeometry(1, 36, 22, 0, Math.PI * 2, 0, Math.PI * 0.5), inner); core.scale.set(R.x * 0.95, R.y * 0.95, R.z * 0.95); core.position.copy(C); g.add(core); }
