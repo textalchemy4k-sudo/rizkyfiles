@@ -17,7 +17,8 @@ export function makeCap(L, inkMat) {
   x.fillStyle = 'rgba(0,0,0,0.25)'; x.fillRect(0, 470, 1024, 42); // sweatband shadow at the rim
   // back opening: an arch above the strap (u = 0.75 faces the back)
   x.fillStyle = dark; x.beginPath(); x.ellipse(768, 512, 70, 92, 0, Math.PI, 0); x.fill(); x.strokeStyle = 'rgba(255,255,255,0.35)'; x.setLineDash([8, 6]); x.lineWidth = 2; x.beginPath(); x.ellipse(768, 512, 82, 104, 0, Math.PI, 0); x.stroke(); x.setLineDash([]);
-  paw(x, 256, 360, 50, '#ffffff', '#0d3a16'); // logo on the front panel
+  if (!L.capLogo || L.capLogo === 'paw') paw(x, 256, 360, 50, '#ffffff', '#0d3a16'); // logo on the front panel (supporting caps: 'none' or capText)
+  else if (L.capText) { x.font = '900 70px Arial Black, Arial'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineJoin = 'round'; x.strokeStyle = 'rgba(0,0,0,0.5)'; x.lineWidth = 10; x.strokeText(L.capText, 256, 360); x.fillStyle = L.capTextColor || '#ffffff'; x.fillText(L.capText, 256, 360); } // logo on the front panel
   const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
   const crownGeo = new THREE.SphereGeometry(1, 48, 24, 0, Math.PI * 2, 0, Math.PI * 0.5);
   const crown = new THREE.Mesh(crownGeo, new THREE.MeshStandardMaterial({ map: tex, roughness: 0.75 }));
