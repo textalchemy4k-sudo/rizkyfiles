@@ -13,7 +13,7 @@ import { Face, attachTint } from '../face.js';
 export const RIZKY = {
   name: 'Rizky', skin: '#e7b88a', hoodie: '#2fb04c', hoodieDark: '#1c7434', hoodieLight: '#7fdc5a', tee: '#f4f2ee',
   pants: '#1d1a1c', sock: '#f6f6f2', sockStripe: '#2fb04c', shoe: '#2fb04c', shoeCap: '#f4f4f0', sole: '#f2f2ee',
-  hair: '#2a2a30', hairDark: '#0e0e11', hairTip: '#3c3b44', hairSheen: '#8a8692', pack: '#1b1b1f', chest: 'SATWAFILES', outline: true,
+  hair: '#141417', hairDark: '#08080a', hairTip: '#2e2e36', hairSheen: '#6a6872', pack: '#1b1b1f', chest: 'SATWAFILES', outline: true,
 };
 
 // ---- bones: [name, parent, position relative to parent] (bind pose = R6 rest pose, arms down)
