@@ -12,6 +12,7 @@ import { makePartHair, makeHeadband } from './hair_part.js';
 import { attachAccessory } from './accessory.js';
 import { BODY as P } from './body.js';
 import { Face, attachTint } from '../face.js';
+import { SubtleFace } from '../face_subtle.js';
 
 export const RIZKY = {
   name: 'Rizky', skin: '#e7b88a', hoodie: '#2fb04c', hoodieDark: '#1c7434', hoodieLight: '#7fdc5a', tee: '#f4f2ee',
@@ -127,7 +128,8 @@ export class R6 {
     head.castShadow = head.receiveShadow = true; h.add(head);
     if (L.outline) { const o = new THREE.Mesh(head.geometry, inkFor(0.03)); o.userData.noExport = true; head.add(o); }
     // face decal wrapped on the front of the cylinder
-    this.face = new Face({ scratch: true });
+    // house face style: Rizky's own anime face + the 40 anime expressions + the UGC sheet expressions (face.js); 'subtle' = face_subtle.js
+    this.face = L.faceStyle !== 'subtle' ? new Face({ scratch: true }) : new SubtleFace(Object.assign({ skin: L.skin, mark: 'scratch', iris: '#3b2618' }, L.face || {}));
     const fm = new THREE.MeshStandardMaterial({ map: this.face.tex, transparent: true, roughness: 0.55, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 });
     const face = new THREE.Mesh(new THREE.CylinderGeometry(R + 0.004, R + 0.004, 1.0, 32, 1, true, -1.0, 2.0), fm); face.name = 'Face'; face.position.y = -0.04; h.add(face);
     // neck (skin) so the head never floats when it turns
@@ -135,7 +137,7 @@ export class R6 {
     const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.36, 0.3, 16), this.std(L.skin)); neck.position.y = -0.62; h.add(neck);
     // Roblox-style accessories: hair on HairAttachment (only the part below the cap when a cap is worn), cap on HatAttachment
     const ink = (t) => (L.outline ? inkFor(t) : null);
-    if (L.wearCap) this.hair = attachAccessory(this, Object.assign({}, HAIR, { build: (look) => makeHair(look, ink(0.03), { underCap: true }) }));
+    if (L.noHair) {} else if (L.wearCap) this.hair = attachAccessory(this, Object.assign({}, HAIR, { build: (look) => makeHair(look, ink(0.03), { underCap: true }) }));
     else this.hair = attachAccessory(this, Object.assign({}, HAIR, { build: (look) => makePartHair(look, ink(0.03)) })); // centre-part hair (ref/hair_ref5_headband.jpg)
     if (L.headband && !L.wearCap) this.headband = attachAccessory(this, { name: 'Headband', attachment: 'HairAttachment', offset: [0, -0.6, 0], build: (look) => makeHeadband(look, ink(0.03)) });
     if (L.wearCap) this.cap = attachAccessory(this, Object.assign({}, CAP, { build: (look) => makeCap(look, look.outline ? inkFor(0.03) : null) }));

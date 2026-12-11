@@ -50,7 +50,36 @@ export const EMO = {
   scared:      { e: ['dot', 'dot'], b: 'worried', m: 'wobble', tint: ['#5aa8ff', 'top', 0.85], sweat: 1 },
   sick:        { e: ['line', 'line'], b: 'worried', m: 'wobble', tint: ['#3fae4a', 'all', 0.75] },
 };
-export const EMO_LIST = Object.keys(EMO);
+// expressions from the creator's Roblox UGC face sheet (ref/faces_ref_subtle.jpg), drawn in this anime style; the
+// character's own face (eyes, marks, colours) stays — only eyes/brows/mouth change. fang: 'white' | 'gold', drool: 1
+Object.assign(EMO, {
+  crazy_scientist:    { e: ['open', 'glossy'], b: ['raised', 'angry'], m: 'grit', wrinkle: 0.3 },
+  shoujo_eyes:        { e: ['sparkle', 'sparkle'], b: 'soft', m: 'smile', blush: 0.6 },
+  mister_blue:        { e: ['glossy', 'glossy'], b: 'flat', m: 'flat', blush: 0.3 },
+  gold_fang:          { e: ['half', 'half'], b: 'angry', m: 'smirk', fang: 'gold' },
+  silly_smile:        { e: ['line', 'line'], b: 'soft', m: 'grin', blush: 0.3 },
+  sleepy:             { e: ['arcDown', 'arcDown'], b: 'soft', m: 'flat', drool: 1, blush: 0.3 },
+  holding_breath:     { e: ['gt', 'lt'], b: 'worried', m: 'puff', blush: 1, sweat: 0.6 },
+  sweet_wink:         { e: ['glossy', 'arcUp'], b: 'soft', m: 'smile', blush: 0.7 },
+  mister_deadpan:     { e: ['half', 'half'], b: 'flat', m: 'flat' },
+  androgynous:        { e: ['half', 'half'], b: 'soft', m: 'smile', blush: 0.3 },
+  malice:             { e: ['half', 'half'], b: 'angry', m: 'smirk', shadow: 0.7, blush: 0.3 },
+  white_doe_eyes:     { e: ['open', 'open'], b: 'raised', m: 'o' },
+  sleek_stare:        { e: ['line', 'line'], b: 'flat', m: 'flat' },
+  blind_eye:          { e: ['open', 'half'], b: ['angry', 'angry'], m: 'frown' },
+  sick_tired:         { e: ['half', 'half'], b: 'worried', m: 'flat', wrinkle: 0.4, pale: 0.5 },
+  tired_void:         EMO.void,
+  old_wolf:           { e: ['half', 'half'], b: 'angry', m: 'frown', fang: 'white', wrinkle: 0.6 },
+  bad_day:            { e: ['half', 'half'], b: 'worried', m: 'frown', blush: 0.3 },
+  classy_woman:       { e: ['glossy', 'glossy'], b: 'raised', m: 'smile', blush: 0.4 },
+  fang:               { e: ['half', 'half'], b: 'angry', m: 'grin', fang: 'white' },
+  fantasy_elf_albino: { e: ['glossy', 'glossy'], b: 'soft', m: 'flat', blush: 0.3 },
+  neutral_gaze:       { e: ['dot', 'dot'], b: 'flat', m: 'flat' },
+  grumpy_pants:       { e: ['dot', 'dot'], b: ['angry', 'angry'], m: 'frown' },
+  questioning:        { e: ['dot', 'dot'], b: ['flat', 'raised'], m: 'flat' },
+});
+export const SHEET_LIST = ['crazy_scientist', 'shoujo_eyes', 'mister_blue', 'gold_fang', 'silly_smile', 'sleepy', 'holding_breath', 'sweet_wink', 'mister_deadpan', 'androgynous', 'malice', 'white_doe_eyes', 'sleek_stare', 'blind_eye', 'sick_tired', 'tired_void', 'old_wolf', 'bad_day', 'classy_woman', 'fang', 'fantasy_elf_albino', 'neutral_gaze', 'grumpy_pants', 'questioning'];
+export const EMO_LIST = Object.keys(EMO).filter((k) => !SHEET_LIST.includes(k)).concat(SHEET_LIST);
 // names used by earlier scenes
 Object.assign(EMO, {
   normal: EMO.blank, neutral: EMO.calm, joy: EMO.laughing, surprised: EMO.shocked, angry: EMO.furious, rage: EMO.screaming,
@@ -86,6 +115,8 @@ export class Face {
     }
     const talk = (st.talk || 0) * (0.5 + 0.5 * Math.sin(t * 24));
     this.mouth(c, talk > 0.35 ? 'open' : E.m, 256, 388, t);
+    if (E.fang) { c.fillStyle = E.fang === 'gold' ? '#e2b33c' : '#ffffff'; c.strokeStyle = INK; c.lineWidth = 4; c.beginPath(); c.moveTo(270, 392); c.lineTo(286, 392); c.lineTo(279, 414); c.closePath(); c.fill(); c.stroke(); }
+    if (E.drool) { c.fillStyle = 'rgba(150,210,255,0.85)'; c.strokeStyle = '#4a86b8'; c.lineWidth = 3; c.beginPath(); c.ellipse(284, 412, 7, 13, 0, 0, 7); c.fill(); c.stroke(); }
     if (E.tears) this.tears(c, E.tears, t);
     if (E.streams) this.streams(c, E.streams, t);
     if (E.sweat) this.sweat(c, E.sweat, t);

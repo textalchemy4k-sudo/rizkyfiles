@@ -85,7 +85,8 @@ window.makeCharR6 = function makeCharR6(cfg0, env) {
   pts.push(new THREE.Vector2(0, 0.6));
   add(hg, new THREE.Mesh(new THREE.LatheGeometry(pts, 40), std(L.skin, { roughness: 0.5, emissive: '#5a2414', emissiveIntensity: 0.12 })), [0, 0, 0]);
   add(hg, new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.36, 0.3, 16), std(L.skin)), [0, -0.62, 0]);
-  const face = new R6FACE.Face({ scratch: !!L.scratch });
+  const anime = L.faceStyle !== 'subtle';   // house style: the character's own anime face; expressions from the anime sheet + the UGC sheet
+  const face = anime ? new R6FACE.Face({ scratch: !!L.scratch }) : new R6SUBTLE.SubtleFace(Object.assign({ skin: L.skin }, sup ? {} : { mark: 'scratch', iris: '#3b2618' }, L.face || {}));
   const faceMat = keep(new THREE.MeshStandardMaterial({ map: face.tex, transparent: true, roughness: 0.55, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }));
   const faceMesh = new THREE.Mesh(new THREE.CylinderGeometry(R + 0.004, R + 0.004, 1.0, 32, 1, true, -1.0, 2.0), faceMat); faceMesh.position.y = -0.04; faceMesh.receiveShadow = true; hg.add(faceMesh);
   const tint = R6FACE.attachTint(hg);
@@ -99,7 +100,7 @@ window.makeCharR6 = function makeCharR6(cfg0, env) {
 
   const headY = shoulderY + 0.6 * P.head;
   const k = { cfg: cfg0, root, body, legs, arms, headPivot, coat: null, lantern: null, legLen, armLen, headY, expr: null, opacity: 1, ghost: false, r6: true,
-    face(expr, blink, o) { o = o || {}; const name = R6FACE.fromEngine(expr), talk = o.m != null ? Math.min(1, 0.25 + o.m * 0.25) : 0;
+    face(expr, blink, o) { o = o || {}; const name = anime ? R6FACE.fromEngine(expr) : expr, talk = o.m != null ? Math.min(1, 0.25 + o.m * 0.25) : 0;
       const key = name + (blink ? '|b' : '') + '|' + (o.gx || 0) + '|' + talk; if (key === this.expr) return; this.expr = key;
       face.draw({ name, prev: name, k: 1, blink: blink ? 1 : 0, t: 0, talk: talk > 0.45 ? 1 : 0, lookX: o.gx || 0 }); tint(face); },
     setLook(op, ghost) { root.visible = op > 0.01; if (op === this.opacity && ghost === this.ghost) return; this.opacity = op; this.ghost = ghost;

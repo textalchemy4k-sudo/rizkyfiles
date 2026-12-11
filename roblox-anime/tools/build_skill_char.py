@@ -21,6 +21,7 @@ def obj_literal(code, name):
 
 tex = plain(src("src/r6/textures.js")).replace("SC = 4;", "SC = 2;")  # 2x template is plenty at story-reel distances
 face = plain(src("src/face.js"))
+subtle = plain(src("src/face_subtle.js"))
 hair = plain(src("src/r6/hair.js"))
 cap = plain(src("src/r6/cap.js"))
 look = obj_literal(src("src/r6/model.js"), "RIZKY")
@@ -29,7 +30,7 @@ FROM_ENGINE = {  # engine FACE_LIST name -> 40-face anime set
   "neutral": "blank", "talk": "blank", "smile": "content", "happy": "happy", "laugh": "laughing", "shock": "shocked", "scared": "scared",
   "sad": "sad", "angry": "glare", "smug": "smug", "nervous": "awkward", "determined": "suspicious", "surprised": "shocked", "excited": "happy",
   "love": "love", "cry": "sad", "sob": "sobbing", "lol": "lmao", "furious": "furious", "confused": "skeptical", "thinking": "concerned",
-  "sleepy": "content", "wink": "teasing", "cringe": "awkward", "disgust": "sick", "worried": "worried", "dizzy": "unimpressed", "evil": "evil",
+  "sleepy": "sleepy", "wink": "teasing", "cringe": "awkward", "disgust": "sick", "worried": "worried", "dizzy": "unimpressed", "evil": "evil",
   "embarrassed": "shy", "bored": "bored", "proud": "smug", "panic": "screaming", "suspicious": "suspicious", "hopeful": "pleading", "closed": "peaceful"}
 
 out = [
@@ -41,6 +42,7 @@ out = [
   "const R6_BODY = %s;" % body,
   "const R6TEX = (() => {\n%s\nreturn { REG, uvRect, paintShirt, paintPants, paw, TW, TH };\n})();" % tex,
   "const R6FACE = (() => {\n%s\nconst FROM_ENGINE = %s;\nconst fromEngine = (e) => (EMO[e] ? e : FROM_ENGINE[e] || 'blank');\nreturn { Face, EMO, EMO_LIST, attachTint, fromEngine };\n})();" % (face, json.dumps(FROM_ENGINE)),
+  "const R6SUBTLE = (() => {\n%s\nreturn { SubtleFace, SUBTLE, SUBTLE_LIST, FACE_PRESETS, subtleName };\n})();" % subtle,
   "const R6HAIR = (() => {\n%s\nreturn { makeHair };\n})();" % hair,
   "const R6CAP = (() => {\nconst { paw } = R6TEX;\n%s\nreturn { makeCap };\n})();" % cap,
   src("skill/r6_outfit.js"),
