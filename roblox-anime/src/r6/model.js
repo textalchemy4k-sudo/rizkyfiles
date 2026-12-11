@@ -8,13 +8,14 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { REG, uvRect, paintShirt, paintPants, paw } from './textures.js';
 import { makeHair, HAIR } from './hair.js';
 import { makeCap, CAP } from './cap.js';
+import { makePartHair, makeHeadband } from './hair_part.js';
 import { attachAccessory } from './accessory.js';
 import { Face, attachTint } from '../face.js';
 
 export const RIZKY = {
   name: 'Rizky', skin: '#e7b88a', hoodie: '#2fb04c', hoodieDark: '#1c7434', hoodieLight: '#7fdc5a', tee: '#f4f2ee',
   pants: '#1d1a1c', sock: '#f6f6f2', sockStripe: '#2fb04c', shoe: '#2fb04c', shoeCap: '#f4f4f0', sole: '#f2f2ee',
-  hair: '#141417', hairDark: '#08080a', hairTip: '#2e2e36', hairSheen: '#6a6872', cap: '#2fb04c', capDark: '#17642c', wearCap: true, pack: '#1b1b1f', chest: 'SATWAFILES', outline: true,
+  hair: '#141417', hairDark: '#08080a', hairTip: '#2e2e36', hairSheen: '#6a6872', cap: '#2fb04c', capDark: '#17642c', wearCap: false, headband: '#f2f2f2', pack: '#1b1b1f', chest: 'SATWAFILES', outline: true,
 };
 
 // ---- bones: [name, parent, position relative to parent] (bind pose = R6 rest pose, arms down)
@@ -131,7 +132,10 @@ export class R6 {
     this.updateTint = attachTint(h);
     const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.36, 0.3, 16), this.std(L.skin)); neck.position.y = -0.62; h.add(neck);
     // Roblox-style accessories: hair on HairAttachment (only the part below the cap when a cap is worn), cap on HatAttachment
-    this.hair = attachAccessory(this, Object.assign({}, HAIR, { build: (look) => makeHair(look, look.outline ? inkFor(0.03) : null, { underCap: !!look.wearCap }) }));
+    const ink = (t) => (L.outline ? inkFor(t) : null);
+    if (L.wearCap) this.hair = attachAccessory(this, Object.assign({}, HAIR, { build: (look) => makeHair(look, ink(0.03), { underCap: true }) }));
+    else this.hair = attachAccessory(this, Object.assign({}, HAIR, { build: (look) => makePartHair(look, ink(0.03)) })); // centre-part hair (ref/hair_ref5_headband.jpg)
+    if (L.headband && !L.wearCap) this.headband = attachAccessory(this, { name: 'Headband', attachment: 'HairAttachment', offset: [0, -0.6, 0], build: (look) => makeHeadband(look, ink(0.03)) });
     if (L.wearCap) this.cap = attachAccessory(this, Object.assign({}, CAP, { build: (look) => makeCap(look, look.outline ? inkFor(0.03) : null) }));
   }
 
