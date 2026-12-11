@@ -7,12 +7,12 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { REG, uvRect, paintShirt, paintPants, paw } from './textures.js';
 import { makeHair } from './hair.js';
-import { Face } from '../face.js';
+import { Face, attachTint } from '../face.js';
 
 export const RIZKY = {
   name: 'Rizky', skin: '#e7b88a', hoodie: '#2fb04c', hoodieDark: '#1c7434', hoodieLight: '#7fdc5a', tee: '#f4f2ee',
   pants: '#1d1a1c', sock: '#f6f6f2', sockStripe: '#2fb04c', shoe: '#2fb04c', shoeCap: '#f4f4f0', sole: '#f2f2ee',
-  hair: '#16161b', hairDark: '#08080a', hairTip: '#3c3c48', pack: '#1b1b1f', chest: 'SATWAFILES', outline: true,
+  hair: '#1e1d22', hairDark: '#0a0a0c', hairTip: '#46444e', pack: '#1b1b1f', chest: 'SATWAFILES', outline: true,
 };
 
 // ---- bones: [name, parent, position relative to parent] (bind pose = R6 rest pose, arms down)
@@ -126,6 +126,7 @@ export class R6 {
     const fm = new THREE.MeshStandardMaterial({ map: this.face.tex, transparent: true, roughness: 0.55, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 });
     const face = new THREE.Mesh(new THREE.CylinderGeometry(R + 0.004, R + 0.004, 1.0, 32, 1, true, -1.0, 2.0), fm); face.name = 'Face'; face.position.y = -0.04; h.add(face);
     // neck (skin) so the head never floats when it turns
+    this.updateTint = attachTint(h);
     const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.36, 0.3, 16), this.std(L.skin)); neck.position.y = -0.62; h.add(neck);
     this.hair = makeHair(L, inkFor(0.035)); this.hair.name = 'Hair'; h.add(this.hair);
   }
@@ -175,5 +176,5 @@ export class R6 {
 
   // pose by name -> euler (radians); used for quick posing outside clips
   setPose(p) { for (const [k, v] of Object.entries(p)) if (this.bones[k]) this.bones[k].rotation.set(...v); }
-  setFace(st) { this.face.draw(st); }
+  setFace(st) { this.face.draw(st); this.updateTint(this.face); }
 }

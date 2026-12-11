@@ -8,7 +8,7 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import { Face } from './face.js';
+import { Face, attachTint } from './face.js';
 
 const W = innerWidth, H = innerHeight;
 const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); renderer.setPixelRatio(1); renderer.setSize(W, H);
@@ -42,13 +42,13 @@ const composer = new EffectComposer(renderer); composer.addPass(new RenderPass(s
 const lab = document.createElement('canvas'); lab.width = W; lab.height = H; lab.style.cssText = 'position:absolute;left:0;top:0;pointer-events:none'; document.body.appendChild(lab); const lc = lab.getContext('2d');
 
 // timeline: [clip, seconds, emotion, label]
-const SEQ = [['idle', 4.5, null, 'RIZKY'], ['walk', 2.4, 'happy', 'walk'], ['run', 2.2, 'excited', 'run'], ['jump', 1.6, 'excited', 'jump'], ['fall', 1.8, 'scared', 'fall'], ['wave', 2.0, 'pleased', 'wave'], ['point', 1.8, 'serious', 'point'], ['cheer', 2.0, 'triumph', 'cheer'],
-  ['punch', 1.6, 'angry', 'punch'], ['kick', 1.6, 'rage', 'kick'], ['scared', 1.8, 'shocked', 'scared'], ['facepalm', 2.0, 'tired', 'facepalm'], ['sit', 2.0, 'pleased', 'sit'], ['think', 2.0, 'pensive', 'think'], ['dance', 3.0, 'laughing', 'dance']];
-const TURN_EMOS = ['normal', 'happy', 'confused', 'devious', 'shocked', 'laughing'];
+const SEQ = [['idle', 4.5, null, 'RIZKY'], ['walk', 2.4, 'content', 'walk'], ['run', 2.2, 'glare', 'run'], ['jump', 1.6, 'happy', 'jump'], ['fall', 1.8, 'shocked', 'fall'], ['wave', 2.0, 'happy', 'wave'], ['point', 1.8, 'smug', 'point'], ['cheer', 2.0, 'lmao', 'cheer'],
+  ['punch', 1.6, 'furious', 'punch'], ['kick', 1.6, 'screaming', 'kick'], ['scared', 1.8, 'scared', 'scared'], ['facepalm', 2.0, 'unimpressed', 'facepalm'], ['sit', 2.0, 'peaceful', 'sit'], ['think', 2.0, 'concerned', 'think'], ['dance', 3.0, 'laughing', 'dance']];
+const TURN_EMOS = ['blank', 'happy', 'love', 'skeptical', 'flustered', 'laughing'];
 let T = 0; const seq = SEQ.map(([c, d, e, l]) => { const o = { c, a: T, b: T + d, e, l }; T += d; return o; });
 window.DURATION = T;
 
-let char, mixer, actions = {}, face, faceState = { prev: 'normal', name: 'normal', t0: -1 };
+let tintUpd, char, mixer, actions = {}, face, faceState = { prev: 'normal', name: 'normal', t0: -1 };
 new GLTFLoader().load('assets/rizky_r6.glb', (g) => {
   char = g.scene; scene.add(char);
   char.traverse((o) => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; o.frustumCulled = false; } });
@@ -61,6 +61,7 @@ new GLTFLoader().load('assets/rizky_r6.glb', (g) => {
     const th = o.isSkinnedMesh ? 0.035 : hair ? 0.012 : 0.022; const m = ink(th);
     const ol = o.isSkinnedMesh ? new THREE.SkinnedMesh(o.geometry, m) : new THREE.Mesh(o.geometry, m); if (o.isSkinnedMesh) ol.bind(o.skeleton, o.bindMatrix); ol.frustumCulled = false; add.push([o, ol]); });
   for (const [o, ol] of add) { if (o.isSkinnedMesh) { o.parent.add(ol); ol.position.copy(o.position); ol.quaternion.copy(o.quaternion); } else o.add(ol); }
+  tintUpd = attachTint(char.getObjectByName('HeadGroup'));
   mixer = new THREE.AnimationMixer(char); for (const c of g.animations) actions[c.name] = mixer.clipAction(c);
   window.ready = true;
 });
@@ -81,7 +82,7 @@ window.renderAt = (t) => {
   let name, prevName, t0;
   if (s.e) { name = s.e; t0 = s.a; prevName = prev ? (prev.e || TURN_EMOS[TURN_EMOS.length - 1]) : 'normal'; }
   else { const i = Math.min(TURN_EMOS.length - 1, Math.floor(lt / 0.75)); name = TURN_EMOS[i]; prevName = TURN_EMOS[Math.max(0, i - 1)]; t0 = s.a + i * 0.75; }
-  face.draw({ name, prev: prevName, k: t0 === 0 ? 1 : Math.min(1, (t - t0) / 0.18), t });
+  face.draw({ name, prev: prevName, k: t0 === 0 ? 1 : Math.min(1, (t - t0) / 0.18), t }); tintUpd(face);
   // camera: slow orbit + gentle push, height follows jumps
   const torso = char.getObjectByName('Torso'); const ty = Math.max(2.9, torso.position.y + 0.9);
   const ang = 0.45 + Math.sin(t * 0.21) * 0.35 + (s.c === 'idle' && !prev ? 0 : 0.0), dist = s.c === 'idle' && !prev ? 18 - lt * 0.5 : 17 + Math.sin(lt * 0.8) * 0.8;
