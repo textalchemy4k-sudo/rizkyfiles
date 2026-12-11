@@ -15,6 +15,8 @@ export function makeCap(L, inkMat) {
     x.strokeStyle = 'rgba(0,0,0,0.35)'; x.lineWidth = 4; x.beginPath(); x.moveTo(u, 0); x.lineTo(u, 512); x.stroke();
     x.setLineDash([8, 6]); x.strokeStyle = 'rgba(255,255,255,0.35)'; x.lineWidth = 2; for (const d of [-9, 9]) { x.beginPath(); x.moveTo(u + d, 30); x.lineTo(u + d, 512); x.stroke(); } x.setLineDash([]); }
   x.fillStyle = 'rgba(0,0,0,0.25)'; x.fillRect(0, 470, 1024, 42); // sweatband shadow at the rim
+  // back opening: an arch above the strap (u = 0.75 faces the back)
+  x.fillStyle = dark; x.beginPath(); x.ellipse(768, 512, 70, 92, 0, Math.PI, 0); x.fill(); x.strokeStyle = 'rgba(255,255,255,0.35)'; x.setLineDash([8, 6]); x.lineWidth = 2; x.beginPath(); x.ellipse(768, 512, 82, 104, 0, Math.PI, 0); x.stroke(); x.setLineDash([]);
   paw(x, 256, 380, 36, '#ffffff', '#0d3a16'); // logo on the front panel
   const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
   const crownGeo = new THREE.SphereGeometry(1, 48, 24, 0, Math.PI * 2, 0, Math.PI * 0.5);
@@ -46,8 +48,9 @@ export function makeCap(L, inkMat) {
   edge.position.copy(brimTop.position).add(new THREE.Vector3(0, -0.018, 0)); edge.rotation.x = 0.1; g.add(edge);
   const eo = ink(edge.geometry, 0.012); if (eo) edge.add(eo);
   // back strap opening + strap
-  const strap = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.06, 0.03), new THREE.MeshStandardMaterial({ color: dark, roughness: 0.8 })); strap.position.set(0, 0.4, -0.8); g.add(strap);
-  g.rotation.x = -0.06; // worn slightly tipped back
+  const strap = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.05, 0.03), new THREE.MeshStandardMaterial({ color: col, roughness: 0.8 })); strap.position.set(0, 0.36, -0.8); g.add(strap);
+  const buckle = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.06, 0.035), new THREE.MeshStandardMaterial({ color: '#c3c6cb', metalness: 0.85, roughness: 0.3 })); buckle.position.set(0.06, 0.36, -0.805); g.add(buckle);
+  // worn level so the rim meets the hair evenly all round
   g.traverse((o) => { if (o.isMesh) o.castShadow = true; });
   return g;
 }

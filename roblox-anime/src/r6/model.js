@@ -139,7 +139,7 @@ export class R6 {
     const L = this.look, rb = (w, hh, d, r = 0.08, s = 3) => new RoundedBoxGeometry(w, hh, d, s, r);
     const fab = (c) => this.std(c, { roughness: 0.9 }), metal = this.std('#c3c6cb', { metalness: 0.85, roughness: 0.3 });
     // hood rolled around the back of the neck
-    const hood = this.add('Chest', new THREE.Mesh(new THREE.TorusGeometry(0.6, 0.24, 14, 28, Math.PI * 1.3), fab(L.hoodie)), [0, 1.04, -0.06], [Math.PI / 2, 0, Math.PI * 0.85]); hood.scale.set(1.2, 1.0, 1.1); hood.name = 'Hood';
+    const hood = this.add('Chest', new THREE.Mesh(new THREE.TorusGeometry(0.62, 0.15, 14, 40, Math.PI * 1.3), fab(L.hoodie)), [0, 1.0, -0.06], [-Math.PI / 2 + 0.35, 0, -Math.PI * 0.15]); hood.scale.set(1.12, 1.0, 1.0); // hood round the back and sides of the neck; its front ends dip into the chest
     this.add('Chest', new THREE.Mesh(rb(1.32, 0.55, 0.36, 0.15), fab(L.hoodieDark)), [0, 0.9, -0.64], [0.3, 0, 0]);
     // 3D drawstrings with metal aglets
     for (const sx of [-1, 1]) {
