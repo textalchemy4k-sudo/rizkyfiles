@@ -5,3 +5,6 @@ out/char_*.png
 out/full_*.png
 out/emo_board.png
 out/scene_sheet.png
+out/chunks/
+out/sc_*.png
+out/r6_*.png
