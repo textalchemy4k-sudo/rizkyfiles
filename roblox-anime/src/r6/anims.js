@@ -5,7 +5,8 @@
 import * as THREE from 'three';
 
 const D = Math.PI / 180, BONES = ['Torso', 'Chest', 'Head', 'RightShoulder', 'RightElbow', 'LeftShoulder', 'LeftElbow', 'RightHip', 'RightKnee', 'LeftHip', 'LeftKnee', 'RightFoot', 'LeftFoot', 'RightHand', 'LeftHand'];
-const REST_TORSO = [0, 2, 0];
+import { BODY } from './body.js';
+const REST_TORSO = [0, BODY.legH, 0];
 
 function clip(name, keys, loop = true) {
   const dur = keys[keys.length - 1].t, tracks = [];

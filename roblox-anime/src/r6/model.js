@@ -10,32 +10,33 @@ import { makeHair, HAIR } from './hair.js';
 import { makeCap, CAP } from './cap.js';
 import { makePartHair, makeHeadband } from './hair_part.js';
 import { attachAccessory } from './accessory.js';
+import { BODY as P } from './body.js';
 import { Face, attachTint } from '../face.js';
 
 export const RIZKY = {
   name: 'Rizky', skin: '#e7b88a', hoodie: '#2fb04c', hoodieDark: '#1c7434', hoodieLight: '#7fdc5a', tee: '#f4f2ee',
   pants: '#1d1a1c', sock: '#f6f6f2', sockStripe: '#2fb04c', shoe: '#2fb04c', shoeCap: '#f4f4f0', sole: '#f2f2ee',
-  hair: '#141417', hairDark: '#08080a', hairTip: '#2e2e36', hairSheen: '#6a6872', cap: '#2fb04c', capDark: '#17642c', wearCap: false, headband: '#f2f2f2', pack: '#1b1b1f', chest: 'SATWAFILES', outline: true,
+  hair: '#141417', hairDark: '#08080a', hairTip: '#2e2e36', hairSheen: '#6a6872', cap: '#2fb04c', capDark: '#17642c', wearCap: true, headband: null, pack: '#1b1b1f', chest: 'SATWAFILES', outline: true,
 };
 
 // ---- bones: [name, parent, position relative to parent] (bind pose = R6 rest pose, arms down)
 const BONES = [
   ['Root', null, [0, 0, 0]],
-  ['Torso', 'Root', [0, 2, 0]],               // pelvis / waist, world y 2
+  ['Torso', 'Root', [0, P.legH, 0]],          // pelvis / waist (classic R6: y 2)
   ['Chest', 'Torso', [0, 1, 0]],              // world y 3
   ['Head', 'Chest', [0, 1, 0]],               // neck, world y 4
-  ['RightShoulder', 'Chest', [-1.5, 0.5, 0]], // world (-1.5, 3.5)
+  ['RightShoulder', 'Chest', [-P.armX, 0.5, 0]],
   ['RightElbow', 'RightShoulder', [0, -0.6, 0]],
   ['RightHand', 'RightElbow', [0, -0.7, 0]],  // grip point, world y 2.2
-  ['LeftShoulder', 'Chest', [1.5, 0.5, 0]],
+  ['LeftShoulder', 'Chest', [P.armX, 0.5, 0]],
   ['LeftElbow', 'LeftShoulder', [0, -0.6, 0]],
   ['LeftHand', 'LeftElbow', [0, -0.7, 0]],
   ['RightHip', 'Torso', [-0.5, 0, 0]],        // world (-0.5, 2)
-  ['RightKnee', 'RightHip', [0, -1, 0]],      // world y 1
-  ['RightFoot', 'RightKnee', [0, -0.75, 0]],  // world y 0.25
+  ['RightKnee', 'RightHip', [0, -P.legH / 2, 0]],
+  ['RightFoot', 'RightKnee', [0, -(P.legH / 2 - 0.25), 0]], // world y 0.25
   ['LeftHip', 'Torso', [0.5, 0, 0]],
-  ['LeftKnee', 'LeftHip', [0, -1, 0]],
-  ['LeftFoot', 'LeftKnee', [0, -0.75, 0]],
+  ['LeftKnee', 'LeftHip', [0, -P.legH / 2, 0]],
+  ['LeftFoot', 'LeftKnee', [0, -(P.legH / 2 - 0.25), 0]],
 ];
 const sstep = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 
@@ -87,15 +88,16 @@ export class R6 {
     // ---- body mesh ----
     const shirt = paintShirt(L), pants = paintPants(L); this.textures = { shirt, pants };
     const fabric = (t) => new THREE.MeshStandardMaterial({ map: t.map, normalMap: t.normal, normalScale: new THREE.Vector2(0.8, 0.8), roughness: 0.88, metalness: 0 });
-    const torsoW = (p) => { const c = sstep(2.55, 3.45, p.y); return [['Chest', c], ['Torso', 1 - c]]; };
-    const armW = (side) => (p) => { const lo = 1 - sstep(2.65, 3.15, p.y); return [[side + 'Elbow', lo], [side + 'Shoulder', 1 - lo]]; };
-    const legW = (side) => (p) => { const lo = 1 - sstep(0.75, 1.25, p.y); return [[side + 'Knee', lo], [side + 'Hip', 1 - lo]]; };
+    const d = P.legH - 2; // everything above the legs moves up by this
+    const torsoW = (p) => { const c = sstep(2.55 + d, 3.45 + d, p.y); return [['Chest', c], ['Torso', 1 - c]]; };
+    const armW = (side) => (p) => { const lo = 1 - sstep(2.65 + d, 3.15 + d, p.y); return [[side + 'Elbow', lo], [side + 'Shoulder', 1 - lo]]; };
+    const legW = (side) => (p) => { const lo = 1 - sstep(P.legH / 2 - 0.25, P.legH / 2 + 0.25, p.y); return [[side + 'Knee', lo], [side + 'Hip', 1 - lo]]; };
     const geos = [
-      part([2, 2, 1], [0, 3, 0], [6, 10, 3], REG.torso, torsoW, bi),
-      part([1, 2, 1], [-1.5, 3, 0], [3, 16, 3], REG.rightLimb, armW('Right'), bi),
-      part([1, 2, 1], [1.5, 3, 0], [3, 16, 3], REG.leftLimb, armW('Left'), bi),
-      part([1, 2, 1], [-0.5, 1, 0], [3, 16, 3], REG.rightLimb, legW('Right'), bi),
-      part([1, 2, 1], [0.5, 1, 0], [3, 16, 3], REG.leftLimb, legW('Left'), bi),
+      part([2, 2, 1], [0, 3 + d, 0], [6, 10, 3], REG.torso, torsoW, bi),
+      part([P.armW, 2, P.armW], [-P.armX, 3 + d, 0], [3, 16, 3], REG.rightLimb, armW('Right'), bi),
+      part([P.armW, 2, P.armW], [P.armX, 3 + d, 0], [3, 16, 3], REG.leftLimb, armW('Left'), bi),
+      part([P.legW, P.legH, P.legW], [-0.5, P.legH / 2, 0], [3, 16, 3], REG.rightLimb, legW('Right'), bi),
+      part([P.legW, P.legH, P.legW], [0.5, P.legH / 2, 0], [3, 16, 3], REG.leftLimb, legW('Left'), bi),
     ];
     // groups: torso + arms use the shirt, legs use the pants
     const merged = mergeGeometries(geos, true);
@@ -115,7 +117,7 @@ export class R6 {
   }
 
   buildHead() {
-    const L = this.look, h = new THREE.Group(); h.name = 'HeadGroup'; h.position.set(0, 0.6, 0); this.bones.Head.add(h); this.headGroup = h;
+    const L = this.look, h = new THREE.Group(); h.name = 'HeadGroup'; h.position.set(0, 0.6 * P.head, 0); h.scale.setScalar(P.head); this.bones.Head.add(h); this.headGroup = h;
     // classic Roblox head: a cylinder with rounded top and bottom edges (radius 0.6, height 1.2)
     const R = 0.6, H = 0.6, e = 0.24, pts = [new THREE.Vector2(0, -H)];
     for (let i = 0; i <= 8; i++) { const a = -Math.PI / 2 + (i / 8) * Math.PI / 2; pts.push(new THREE.Vector2(R - e + Math.cos(a) * e, -H + e + Math.sin(a) * e)); }
@@ -164,8 +166,8 @@ export class R6 {
     }
     // cargo pocket flaps with some depth on the outer thigh
     for (const [side, sx] of [['Right', -1], ['Left', 1]]) {
-      this.add(side + 'Hip', new THREE.Mesh(rb(0.08, 0.5, 0.52, 0.03), this.std('#26222a', { roughness: 0.85 })), [sx * 0.53, -0.62, 0], null, 0.015);
-      this.add(side + 'Hip', new THREE.Mesh(rb(0.1, 0.14, 0.56, 0.03), this.std('#131216', { roughness: 0.85 })), [sx * 0.56, -0.34, 0], null, 0.015);
+      this.add(side + 'Hip', new THREE.Mesh(rb(0.08, 0.5, 0.52, 0.03), this.std('#26222a', { roughness: 0.85 })), [sx * (P.legW / 2 + 0.04), -0.62 * P.legH / 2, 0], null, 0.015);
+      this.add(side + 'Hip', new THREE.Mesh(rb(0.1, 0.14, 0.56, 0.03), this.std('#131216', { roughness: 0.85 })), [sx * (P.legW / 2 + 0.07), -0.34 * P.legH / 2, 0], null, 0.015);
     }
     // high-top sneakers on the foot bones
     const pawTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'); paw(x, 64, 70, 15, '#ffffff', '#123f12'); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })();

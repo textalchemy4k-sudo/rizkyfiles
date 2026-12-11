@@ -4,12 +4,13 @@
 // Positions are in studs, relative to the bone the attachment lives on (see BONES in model.js).
 import * as THREE from 'three';
 
-// R6 attachment points (bone, position relative to that bone). Head bone = neck (head centre is +0.6).
+// R6 attachment points (bone, position relative to it). Head attachments live on the HeadGroup (the Head part),
+// relative to the head centre, so they follow the head's size like in Roblox.
 export const ATTACHMENTS = {
-  HairAttachment:          ['Head', [0, 1.2, 0]],     // top of the head
-  HatAttachment:           ['Head', [0, 1.2, 0]],
-  FaceFrontAttachment:     ['Head', [0, 0.6, 0.6]],
-  FaceCenterAttachment:    ['Head', [0, 0.6, 0]],
+  HairAttachment:          ['HeadGroup', [0, 0.6, 0]],     // top of the head
+  HatAttachment:           ['HeadGroup', [0, 0.6, 0]],
+  FaceFrontAttachment:     ['HeadGroup', [0, 0, 0.6]],
+  FaceCenterAttachment:    ['HeadGroup', [0, 0, 0]],
   NeckAttachment:          ['Chest', [0, 1.0, 0]],
   BodyFrontAttachment:     ['Chest', [0, 0, 0.5]],
   BodyBackAttachment:      ['Chest', [0, 0, -0.5]],
@@ -31,7 +32,7 @@ export const ATTACHMENTS = {
 export function attachAccessory(rig, acc) {
   const [boneName, p] = ATTACHMENTS[acc.attachment];
   const att = new THREE.Object3D(); att.name = acc.attachment + ':' + acc.name; att.position.set(...p);
-  rig.bones[boneName].add(att);
+  (boneName === 'HeadGroup' ? rig.headGroup : rig.bones[boneName]).add(att);
   const handle = acc.build(rig.look); handle.name = acc.name;
   if (acc.offset) handle.position.set(...acc.offset);
   if (acc.rotation) handle.rotation.set(...acc.rotation);
